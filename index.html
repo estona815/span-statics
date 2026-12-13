@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Span Statics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f4;color:#162934;font:1rem/1.55 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:clamp(1rem,4vw,3rem)}h1{font-size:clamp(2.1rem,7vw,3.6rem);letter-spacing:-.055em;line-height:1;margin:.5rem 0}section{margin-top:1.25rem;background:white;border:1px solid #d2dce2;border-radius:1rem;padding:clamp(.85rem,3vw,1.5rem)}label{display:block;margin-top:.65rem;font-weight:650}input[type=range]{display:block;width:100%;accent-color:#0d6c63}svg{width:100%;display:block;margin-top:.7rem}dl{display:grid;grid-template-columns:1fr 1fr;gap:1rem}dd{margin:0;font-size:1.5rem;font-weight:750}p{margin:.55rem 0}.note{color:#3b515e}
+#lesson{border-top:5px solid #0d6c63;scroll-margin-top:1rem}
+h2{font-size:clamp(1.55rem,4vw,2.25rem);line-height:1.12;letter-spacing:-.04em;margin:.5rem 0 1rem}
+.eyebrow{font:700 .83rem monospace;letter-spacing:.09em;text-transform:uppercase;color:#0d6c63}
+.pick,.choices{display:flex;gap:10px;flex-wrap:wrap}
+.pick label{flex:1 1 13rem;min-width:0}
+select,button{font:inherit;border:1px solid #a4b7c1;border-radius:9px;padding:.6rem;background:white;color:#162934}
+select{display:block;width:100%;margin-top:4px}
+button{font-weight:650;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#105b56;color:white}
+button:focus-visible,select:focus-visible{outline:3px solid #ba5114;outline-offset:2px}
+#baseline{margin-top:1rem;font-size:.96rem}
+.case{margin:12px 0;background:#f1f6f7;border-radius:10px;padding:12px}
+.case svg{margin:0;max-height:80px}
+.case div{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;font-weight:650}
+.case small{font-size:.94rem;color:#425764}
+fieldset{border:none;padding:0;margin:1rem 0;min-width:0}
+legend{padding:0;font-weight:700;margin-bottom:.6rem}
+.choices button{flex:auto}
+#response{border-left:4px solid #0d6c63;background:#e4f3ee;padding:.8rem}
+#response:empty{display:none}
+#switch,#reset{margin-top:12px;font-size:.9rem}
+@media(max-width:420px){.case{padding:9px}.case div{font-size:.91rem}.choices{gap:6px}button{padding:.48rem}}
+</style>
+<main>
+<h1>Span Statics</h1>
+<p>Move a load on a beam and see how the two supports share its weight.</p>
+<section aria-label="Beam controls and results">
+<label for="span">Span <output id="spanValue"></output></label>
+<input id="span" type="range" min="2" max="12" value="6">
+<label for="load">Point load <output id="loadValue"></output></label>
+<input id="load" type="range" min="0" max="100" value="60" step="5">
+<label for="position">Load position <output id="positionValue"></output></label>
+<input id="position" type="range" min="0" max="100" value="25">
+<svg viewBox="0 0 500 145" role="img" aria-label="Beam with a movable downward point load and two supports">
+<line x1="45" x2="455" y1="90" y2="90" stroke="#213b4a" stroke-width="8" stroke-linecap="round"/>
+<path d="M45 94l-15 26h30z M455 94l-15 26h30z" fill="#0d6c63"/>
+<path id="force" d="M0 20v55m-9-10 9 10 9-10" fill="none" stroke="#ad451b" stroke-width="4" stroke-linecap="round"/>
+</svg>
+<dl aria-live="polite"><div><dt>Left support</dt><dd id="left"></dd></div><div><dt>Right support</dt><dd id="right"></dd></div></dl>
+<p class="note" id="balance"></p>
+</section>
+<p class="note">Model assumptions: an ideal simply supported, weightless beam and one static vertical load. The diagram shows relative position. This is an educational model.</p>
+<section id="lesson" aria-labelledby="lesson-title">
+<div class="eyebrow">Prediction lab　/　02</div>
+<h2 id="lesson-title">Same load. Twice the span.<br>What stayed fixed?</h2>
+<p>Try a separate experiment. Start with a 6 m beam. Slide the right support out to 12 m. In A the load stays where it was. In B it travels with its mark on the beam.</p>
+<div class="pick"><label>Original distance from left
+<select id="start"><option value="0">0 m · left end</option><option selected value="1">1.5 m · quarter</option><option value="2">3 m · center</option><option value="3">4.5 m · three quarters</option><option value="4">6 m · right end</option></select></label>
+<label>Applied force<select id="weight"><option value="0">0 N</option><option value="30">30 N</option><option selected value="60">60 N</option></select></label></div>
+<p id="baseline"></p>
+<div id="compare"></div>
+<fieldset><legend id="question">Which gives a larger right reaction?</legend>
+<div class="choices"><button value="A">A · distance</button><button value="B">B · fraction</button><button value="tie">Equal</button></div>
+</fieldset>
+<div id="response" role="status"></div>
+<button id="switch" type="button">Predict the left reaction</button>
+<button id="reset">Reset experiment</button>
+</section>
+<p class="note">Ideal static model only. This exercise cannot assess structural safety. No entries are stored. Built and tested with OpenAI Codex.</p>
+</main>
+<script type="module">
+export function reactions(span, load, distance) {
+  if (![span, load, distance].every(Number.isFinite) || span <= 0 || load < 0 || distance < 0 || distance > span) {
+    throw new RangeError('Use a positive span, a nonnegative load and a point on the beam.');
+  }
+  const right = load * (distance / span);
+  return { left: load - right, right };
+}
+
+const ids = ['span','load','position','spanValue','loadValue','positionValue','left','right','force','balance'];
+const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+function update() {
+  const span = Number(el.span.value);
+  const load = Number(el.load.value);
+  const fraction = Number(el.position.value) / 100;
+  const { left, right } = reactions(span, load, span * fraction);
+  el.spanValue.value = span + ' m';
+  el.loadValue.value = load + ' N';
+  el.positionValue.value = (span * fraction).toFixed(2) + ' m from left';
+  el.left.textContent = left.toFixed(2) + ' N';
+  el.right.textContent = right.toFixed(2) + ' N';
+  el.force.setAttribute('transform', 'translate(' + (45 + 410 * fraction) + ' 0)');
+  el.force.style.visibility = load === 0 ? 'hidden' : 'visible';
+  el.balance.textContent = 'Moment about the left support: ' + (load * span * fraction).toFixed(2) + ' N·m from the load, balanced by the right support.';
+}
+for (const control of [el.span, el.load, el.position]) control.addEventListener('input', update);
+update();
+const byId = id => document.getElementById(id);
+const buttons = Array.from(document.querySelectorAll('.choices button'));
+const fmt = n => n.toFixed(2);
+let side='right';
+function lesson(choice) {
+  const q = Number(byId('start').value) / 4;
+  const force = Number(byId('weight').value);
+  const original = reactions(6, force, 6*q);
+  const a = reactions(12, force, 6*q);
+  const b = reactions(12, force, 12*q);
+  byId('baseline').textContent = 'Before · 6 m span · Left '+fmt(original.left)+'\u00a0N · Right '+fmt(original.right)+'\u00a0N';
+  function panel(name,x,answer) {
+    const arrow = force ? '<path transform="translate('+(18+464*x/12)+' 0)" d="M0 4 V36 m-7 -8 7 8 7 -8" fill="none" stroke="#af481b" stroke-width="4"/>' : '';
+    return '<div class="case"><div><span>'+name+'</span><span>'+fmt(x)+' m from left</span></div>'+
+      '<svg viewBox="0 0 500 68" aria-hidden="true">'+arrow+
+      '<path d="M18 44H482" stroke="#213b4a" stroke-width="7" stroke-linecap="round"/>'+
+      '<path d="M18 47l-12 19h24z M482 47l-12 19h24z" fill="#0d6c63"/></svg>'+
+      (choice ? '<div><span>Left '+fmt(answer.left)+' N</span><span>Right '+fmt(answer.right)+' N</span></div><small>Right reaction = '+fmt(force*x)+' N·m ÷ 12 m</small>' : '<small>12 m span · '+force+' N load</small>')+'</div>';
+  }
+  byId('compare').innerHTML = panel('A · Fixed distance',6*q,a)+panel('B · Fixed fraction',12*q,b);
+  buttons.forEach(btn => btn.setAttribute('aria-pressed',btn.value===choice));
+  const correct = a[side]===b[side] ? 'tie' : b[side]>a[side] ? 'B' : 'A';
+  byId('question').textContent='Which gives a larger '+side+' reaction?';
+  byId('switch').textContent=side==='right'?'Predict the left reaction':'Predict the right reaction';
+  const reason = force===0 ? 'With zero applied force, both reactions vanish in both cases.' :
+    q===0 ? 'The load acts directly over the left support. The left carries the full load in both cases. The right reaction stays zero.' :
+    side==='left' ? 'A gives the larger left reaction. The two supports share the same total load. A puts less on the right, so the left must carry more. In A the left carries '+fmt(force)+' N − '+fmt(a.right)+' N = '+fmt(a.left)+' N.' :
+    'B gives the larger right reaction. In A the turning effect stays fixed while the support moves twice as far away. In B the turning effect also doubles, so the right reaction stays at its original value.';
+  byId('response').textContent = choice ? (correct===choice?'Correct. ':'Try the moment balance. ')+reason : '';
+}
+for (const id of ['start','weight']) byId(id).onchange=()=>lesson();
+buttons.forEach(btn=>btn.onclick=()=>lesson(btn.value));
+byId('switch').onclick=()=>{
+  side=side==='right'?'left':'right';
+  lesson();
+  byId('question').setAttribute('tabindex','-1');
+  byId('question').focus();
+  byId('compare').scrollIntoView({block:'start'});
+};
+byId('reset').onclick=()=>{side='right';byId('start').value='1';byId('weight').value='60';lesson();byId('start').focus()};
+lesson();
+</script>

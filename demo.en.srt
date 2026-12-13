@@ -1,0 +1,52 @@
+1
+00:00:00,000 --> 00:00:09,000
+A student might say yes. First ask what stays fixed. Which setup puts more force on the right support?
+
+2
+00:00:09,000 --> 00:00:19,000
+Select B. Both beams are now twelve meters long. In A the load stayed put. In B the load moved with its mark.
+
+3
+00:00:19,000 --> 00:00:29,000
+The load stays 1.5 m from the left. To balance its moment, divide 90 N·m by the new 12 m span. That gives 7.5 N.
+
+4
+00:00:29,000 --> 00:00:39,000
+One quarter of the new span is three meters. The moment and the support spacing both double. The right reaction stays at 15 N.
+
+5
+00:00:39,000 --> 00:00:48,000
+Move the starting load to the left support. The earlier answers clear. Make another prediction before revealing the forces.
+
+6
+00:00:48,000 --> 00:00:58,000
+Pick Equal. The load has no turning effect about the left support in either setup. The left support now carries the entire load.
+
+7
+00:00:58,000 --> 00:01:08,000
+Return to the top simulator. It keeps the fractional position fixed when the span changes. Both reactions sum to the applied 60 N.
+
+8
+00:01:08,000 --> 00:01:17,000
+At the midpoint, the load is equally far from each support. The reactions become equal.
+
+9
+00:01:17,000 --> 00:01:27,000
+At the far end, the load and the right support act at the same point. Watch the left reaction fall to zero.
+
+10
+00:01:27,000 --> 00:01:38,000
+Return to one quarter and extend the beam to 12 m. The forces reproduce case B. Compare the 180 N·m moment with the original 90.
+
+11
+00:01:38,000 --> 00:01:47,000
+The beam has no weight in this model. This exercise does not predict deflection, material failure or a safe working load.
+
+12
+00:01:47,000 --> 00:01:58,000
+The offline checks compare both reactions with integer arithmetic and test all three answer choices in 15 exercises. They do not measure learning.
+
+13
+00:01:58,000 --> 00:02:10,000
+Try the exercise at three quarters of the span. Explain your prediction before clicking. OpenAI Codex designed, built and tested the lab and prepared this demo.
+
