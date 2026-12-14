@@ -19,12 +19,14 @@ with sync_playwright() as pw:
    print('Grid:',p.evaluate("""()=>{
     const get=id=>document.getElementById(id)
     let n=0
-    for(let L=2;L<=12;L++)for(let P=0;P<=100;P+=5)for(let k=0;k<=100;k++){
-      get('span').value=L; get('load').value=P; get('position').value=k
+    for(let L=2;L<=12;L++)for(let P=0;P<=100;P+=5)for(let k=0;k<=200;k++){
+      get('span').value=L; get('load').value=P; get('position').value=k/2
       get('position').dispatchEvent(new Event('input'))
-      const cents=id=>Math.round(parseFloat(get(id).textContent)*100)
-      if(cents('left')!==P*(100-k)||cents('right')!==P*k||cents('left')*L!==P*L*(100-k)||
-         !get('balance').textContent.includes((P*L*k/100).toFixed(2)+' N·m')||
+      const exact=u=>Math.floor(u/1000)+'.'+String(u%1000).padStart(3,'0').replace(/0$/,'')
+      if(get('left').textContent!==exact(P*(200-k)*5)+' N'||
+         get('right').textContent!==exact(P*k*5)+' N'||
+         !get('positionValue').value.startsWith(exact(L*k*5)+' m ')||
+         !get('balance').textContent.includes(exact(P*L*k*5)+' N·m')||
          (get('force').style.visibility==='hidden')!==(P===0))throw Error([L,P,k].join())
       n++
     }
@@ -77,6 +79,21 @@ with sync_playwright() as pw:
   p.click('#reset')
   assert 'right reaction' in p.inner_text('#question')
   assert p.inner_text('#response')=='' and p.input_value('#start')=='1'
+  assert p.is_hidden('#transfer')
+  for k in range(5):
+   for force in [0,30,60]:
+    p.select_option('#start',str(k))
+    p.select_option('#weight',str(force))
+    p.click('button[value=B]')
+    for i,label in enumerate('AB'):
+     panel=p.locator('.case').nth(i).inner_text()
+     p.click('#take'+label)
+     assert p.input_value('#span')=='12' and float(p.input_value('#position'))==k*12.5*(i+1)
+     assert p.input_value('#load')==str(force)
+     assert 'Left '+p.inner_text('#left') in panel and 'Right '+p.inner_text('#right') in panel
+     assert p.evaluate("document.activeElement.id==='position' && document.body.scrollWidth<=innerWidth")
+   p.click('#switch')
+   assert p.is_hidden('#transfer')
   assert not errors,errors
   print(width,'offline, keyboard, reset OK')
   p.close()

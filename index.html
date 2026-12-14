@@ -27,6 +27,19 @@ legend{padding:0;font-weight:700;margin-bottom:.6rem}
 #response:empty{display:none}
 #switch,#reset{margin-top:12px;font-size:.9rem}
 @media(max-width:420px){.case{padding:9px}.case div{font-size:.91rem}.choices{gap:6px}button{padding:.48rem}}
+
+@media(max-height:560px) and (min-width:550px){
+  section:first-of-type{padding:.75rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.4rem;align-items:center}
+  section:first-of-type label,section:first-of-type input,section:first-of-type a,section:first-of-type p.note{grid-column:1}
+  section:first-of-type input{height:26px;margin:0}
+  section:first-of-type label{margin-top:4px}
+  section:first-of-type svg{grid-column:2;grid-row:1 / 4;margin:0}
+  section:first-of-type dl{grid-column:2;grid-row:4 / 7;margin:0;gap:.35rem}
+  section:first-of-type dd{font-size:1.2rem}
+  #balance{grid-column:2;grid-row:7 / 9}
+  section:first-of-type p{margin:.2rem 0;font-size:.9rem}
+}
+#response{scroll-margin-bottom:12px}
 </style>
 <main>
 <h1>Span Statics</h1>
@@ -37,7 +50,9 @@ legend{padding:0;font-weight:700;margin-bottom:.6rem}
 <label for="load">Point load <output id="loadValue"></output></label>
 <input id="load" type="range" min="0" max="100" value="60" step="5">
 <label for="position">Load position <output id="positionValue"></output></label>
-<input id="position" type="range" min="0" max="100" value="25">
+<input id="position" type="range" step="0.5" min="0" max="100" value="25">
+<p class="note">Changing the span keeps the percentage fixed. Use the arrow keys for 0.5% steps.</p>
+<a href="#lesson">Go to prediction lab</a>
 <svg viewBox="0 0 500 145" role="img" aria-label="Beam with a movable downward point load and two supports">
 <line x1="45" x2="455" y1="90" y2="90" stroke="#213b4a" stroke-width="8" stroke-linecap="round"/>
 <path d="M45 94l-15 26h30z M455 94l-15 26h30z" fill="#0d6c63"/>
@@ -61,6 +76,10 @@ legend{padding:0;font-weight:700;margin-bottom:.6rem}
 </fieldset>
 <div id="response" role="status"></div>
 <button id="switch" type="button">Predict the left reaction</button>
+<div id="transfer" hidden>
+<p>Check either case in the simulator. This replaces the three slider values.</p>
+<button id="takeA">Try A above</button> <button id="takeB">Try B above</button>
+</div>
 <button id="reset">Reset experiment</button>
 </section>
 <p class="note">Ideal static model only. This exercise cannot assess structural safety. No entries are stored. Built and tested with OpenAI Codex.</p>
@@ -76,6 +95,10 @@ export function reactions(span, load, distance) {
 
 const ids = ['span','load','position','spanValue','loadValue','positionValue','left','right','force','balance'];
 const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+function display(n) {
+  const units = Math.round(n * 1000);
+  return (units / 1000).toFixed(units % 10 ? 3 : 2);
+}
 function update() {
   const span = Number(el.span.value);
   const load = Number(el.load.value);
@@ -83,12 +106,14 @@ function update() {
   const { left, right } = reactions(span, load, span * fraction);
   el.spanValue.value = span + ' m';
   el.loadValue.value = load + ' N';
-  el.positionValue.value = (span * fraction).toFixed(2) + ' m from left';
-  el.left.textContent = left.toFixed(2) + ' N';
-  el.right.textContent = right.toFixed(2) + ' N';
+  el.positionValue.value = display(span * fraction) + ' m from left · ' + el.position.value + '%';
+  el.position.setAttribute('aria-valuetext', el.positionValue.value);
+  el.force.closest('svg').setAttribute('aria-label', load ? load + ' N at ' + el.positionValue.value : 'Unloaded beam with two supports');
+  el.left.textContent = display(left) + ' N';
+  el.right.textContent = display(right) + ' N';
   el.force.setAttribute('transform', 'translate(' + (45 + 410 * fraction) + ' 0)');
   el.force.style.visibility = load === 0 ? 'hidden' : 'visible';
-  el.balance.textContent = 'Moment about the left support: ' + (load * span * fraction).toFixed(2) + ' N·m from the load, balanced by the right support.';
+  el.balance.textContent = 'Moment about the left support: ' + display(load * span * fraction) + ' N·m from the load, balanced by the right support.';
 }
 for (const control of [el.span, el.load, el.position]) control.addEventListener('input', update);
 update();
@@ -96,7 +121,18 @@ const byId = id => document.getElementById(id);
 const buttons = Array.from(document.querySelectorAll('.choices button'));
 const fmt = n => n.toFixed(2);
 let side='right';
+for (const [id, factor] of [['takeA',12.5], ['takeB',25]]) {
+  byId(id).onclick = () => {
+    el.span.value = '12';
+    el.load.value = byId('weight').value;
+    el.position.value = String(factor * Number(byId('start').value));
+    update();
+    el.position.focus({preventScroll:true});
+    el.span.closest('section').scrollIntoView({block:'start'});
+  };
+}
 function lesson(choice) {
+  byId('transfer').hidden = !choice;
   const q = Number(byId('start').value) / 4;
   const force = Number(byId('weight').value);
   const original = reactions(6, force, 6*q);
@@ -123,7 +159,13 @@ function lesson(choice) {
   byId('response').textContent = choice ? (correct===choice?'Correct. ':'Try the moment balance. ')+reason : '';
 }
 for (const id of ['start','weight']) byId(id).onchange=()=>lesson();
-buttons.forEach(btn=>btn.onclick=()=>lesson(btn.value));
+buttons.forEach(btn=>btn.onclick=()=>{
+  lesson(btn.value);
+  const response=byId('response');
+  if(response.getBoundingClientRect().bottom>innerHeight-12){
+    response.scrollIntoView({block:'nearest'});
+  }
+});
 byId('switch').onclick=()=>{
   side=side==='right'?'left':'right';
   lesson();

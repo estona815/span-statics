@@ -4,9 +4,9 @@ Extract the ZIP and open **index.html** in Chrome. No server, installation, acco
 
 ## Try this first
 
-Scroll to Prediction lab. A 60 N force acts 1.5 m along a 6 m span. Double the span. Does the right support still carry 15 N? Pick a prediction before revealing the answer. Now choose **Predict the left reaction**. The inputs stay fixed. Predict again before revealing the new answer. Which support takes the remaining load? Try the left endpoint next. Both choices now produce zero right reaction. The upper sliders and lower exercise run independently.
+Scroll to Prediction lab. A 60 N force acts 1.5 m along a 6 m span. Double the span. Does the right support still carry 15 N? Pick a prediction before revealing the answer. Now choose **Predict the left reaction**. The inputs stay fixed. Predict again before revealing the new answer. Which support takes the remaining load? Try the left endpoint next. Both choices now produce zero right reaction. After answering, choose Try A above or Try B above to copy a case into the simulator. Adjusting sliders leaves the original exercise unchanged.
 
-The silent demo shows the original right-side question, recorded before the left-side option was added. It starts with the paired prediction, tests the left endpoint and then uses the upper simulator. The English captions are also provided in demo.en.srt. With the sliders, the load position is a fraction of the span even though the readout shows meters. For an exact 12.5% setting, use the exercise rather than rounding on the whole-percent slider.
+The silent demo shows the original right-side question, recorded before the left-side option was added. It starts with the paired prediction, tests the left endpoint and then uses the upper simulator. The English captions are also provided in demo.en.srt. With the sliders, the load position is a fraction of the span even though the readout shows meters. The recorded version predates the transfer buttons and half-percent steps. Choose A to see 12.5% and 7.50 N on the right, then press Right once to see 13% and 7.80 N. A third decimal is shown when needed.
 
 ## Model
 
@@ -16,4 +16,9 @@ The beam is ideal, weightless and simply supported with one vertical static poin
 
 ## Reproduce
 
-Optional automated check with Python 3, Playwright for Python and Chrome installed. From this folder run `python3 -B check.py` (allow about 5–15 seconds). It opens the local file offline, tests keyboard interaction and reset at widths 320, 390 and 1280, compares all 23,331 discrete combinations with exact integer hundredths, and checks all three choices for both supports across 15 paired exercises. No learner study, physical experiments or cross-browser claims.
+Optional automated check with Python 3, Playwright for Python and Chrome installed. From this folder run `python3 -B check.py` (allow about up to a minute). It opens the local file offline, tests keyboard interaction and reset at widths 320, 390 and 1280, compares all 46,431 discrete combinations with exact integer thousandths, and checks all three choices for both supports across 15 paired exercises. No learner study, physical experiments or cross-browser claims.
+
+
+## Testing the short landscape layout
+
+Run `python3 -B layout.py` with the same test dependencies. This separate browser test taps each case after predicting each support. It checks that the explanation fits, the transferred slider and both reactions are visible together, and a keyboard step updates the result. The six Chrome viewport sizes are simulated. This does not measure learning outcomes or device compatibility. The demo predates the compact landscape layout.
