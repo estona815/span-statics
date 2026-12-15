@@ -23,6 +23,14 @@ footer{color:#425966;font-size:14px}
 #walk output{display:block;font-weight:700;color:#08584e}
 #walk p{font-variant-numeric:tabular-nums}
 #walk svg{max-height:none}
+#track{display:flex;justify-content:space-between;margin:15px 0 6px}
+#track i{width:min(3%,13px);height:18px;border:1px solid #526976;background:white;border-radius:3px}
+#track .hit{background:#096259}
+#track .miss{background:linear-gradient(55deg,transparent 40%,#9b390d 41% 59%,transparent 60%)}
+#track .here{outline:2px solid #152b40;outline-offset:1px}
+#mapTitle{margin:18px 0 0;border-top:1px solid #98b9b4;padding-top:12px;font-weight:700}
+#tally{font-weight:700;color:#08584e}
+#legend{font-size:14px}
 </style>
 <a href="./index.html#lesson">← Span Statics · Prediction lab</a>
 <h1>Where did the load go?</h1>
@@ -58,7 +66,7 @@ let index=0,locked=false;
 function diagram(length,x,force){
  const end=20+length*30,point=20+x*30;
  return '<svg viewBox="0 0 400 62" aria-hidden="true"><path d="M20 39H'+end+'" stroke="#243c4d" stroke-width="6"/><path d="M20 41l-11 16h22z M'+end+' 41l-11 16h22z" fill="#0d6c63"/>'+
- (force?'<path d="M'+point+' 3v29l-6 -7m6 7l6 -7" fill="none" stroke="#b44515" stroke-width="4"/>':'')+'</svg>';
+ (force?'<path d="M'+point+' 3v29l-6 -7m6 7l6 -7" fill="none" stroke="#b44515" stroke-width="4"/>':'<circle cx="'+point+'" cy="34" r="6" fill="white" stroke="#173e57" stroke-width="3"/>')+'</svg>';
 }
 function replay(span, force, side, reading){
  const box=document.createElement('div');
@@ -68,13 +76,27 @@ function replay(span, force, side, reading){
   '<input id="metres" type="range" min="0" step="0.5" max="'+span+'" value="'+span/2+'">'+
   '<div id="view"></div><output id="status" for="metres"></output><p id="work"></p>'+
   '<small>Reactions shown to three decimals at most. Matches use exact moments.</small>';
+ box.insertAdjacentHTML('beforeend','<p id="mapTitle">Which positions fit?</p><div id="track" aria-hidden="true"></div><div id="tally" role="status"></div><p id="legend">Each bar is a half-metre setting. Filled means match, slash means miss, empty means untested. The outline follows your slider.</p><p id="compare"></p>');
  el('feedback').append(box);
+ const marks=Array.from({length:span*2+1},()=>el('track').appendChild(document.createElement('i')));
+ const seen=new Set(),hits=new Set();
+ if(!force)el('legend').textContent+=' The hollow circle marks a test position. No force acts there.';
  const slider=el('metres');
  function move(){
   const v=Number(slider.value);
   const arm=side==='right'?v:span-v;
   const moment=force*arm;
   const target=reading*span;
+  const k=2*v;
+  seen.add(k);
+  if(moment===target)hits.add(k);
+  marks.forEach((mark,i)=>mark.className=(hits.has(i)?'hit':seen.has(i)?'miss':'')+(i===k?' here':''));
+  el('tally').textContent=seen.size+' of '+marks.length+' tested · '+hits.size+' matching';
+  el('compare').textContent=seen.size===marks.length?
+    (!force?'Every position works. With zero force, moving the test point never changes the moment. Compare case 3, where both rules agree at just one position.':
+    index===2?'Both rules fit, but only at 0 m. With a nonzero force, every half-metre move changes the reaction. Compare case 6.':
+    'One position fits. Moving half a metre changes the '+side+' reaction by about '+Number((force*0.5/span).toFixed(3))+' N in magnitude.'):
+    'Slide from one end to the other. With a keyboard, press Home and then step right to test each position.';
   const shown=Number((moment/span).toFixed(3));
   slider.setAttribute('aria-valuetext',v+' metres from the left');
   el('view').innerHTML=diagram(span,v,force);
