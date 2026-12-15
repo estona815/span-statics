@@ -4,6 +4,12 @@
 
 **Offline option.** Extract the ZIP and open **index.html** in Chrome. No server, installation, account or network is needed. The HTML contains the complete model and user interface.
 
+## Recreate a hidden load
+
+[Open the six cases](https://estona815.github.io/span-statics/metres.html) or open **metres.html** offline. Choose an explanation before you move the load. Below the answer, use the slider or arrow keys to match the reading. The slider moves in half metres, so you can reach 6 m on a 9 m span exactly. The original simulator’s half-percent steps skip that point.
+
+In case four, try 5.5 m, 6 m and 6.5 m. Compare the moments with the target of 360 N·m. In case six, move from end to end. Why does a match tell you nothing about position this time? These are ideal simulated readings. No student outcomes have been measured.
+
 ## Try this first
 
 Scroll to Prediction lab. A 60 N force acts 1.5 m along a 6 m span. Double the span. Does the right support still carry 15 N? Pick a prediction before revealing the answer. Now choose **Predict the left reaction**. The inputs stay fixed. Predict again before revealing the new answer. Which support takes the remaining load? Try the left endpoint next. Both choices now produce zero right reaction. After answering, choose Try A above or Try B above to copy a case into the simulator. Adjusting sliders leaves the original exercise unchanged.
