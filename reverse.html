@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Span Statics · The hidden load</title>
+<style>
+*{box-sizing:border-box}body{background:#eef1f4;color:#162934;font:16px/1.5 system-ui;margin:0 auto;padding:24px 14px;max-width:760px}
+section{margin:16px 0;padding:clamp(14px,3vw,26px);background:#fff;border:1px solid #ccd8dd;border-radius:14px}
+a,small{color:#0b635a}small{font-weight:700;letter-spacing:.08em}
+h1{font-size:clamp(29px,5vw,42px);letter-spacing:-.045em;line-height:1.1;margin:12px 0}
+h2{font-size:20px;margin:6px 0}p{margin:10px 0}
+#readout{border-left:4px solid #0d6c63;padding:12px;background:#eaf7f4;font-variant-numeric:tabular-nums}
+button{font:inherit;font-weight:620;padding:11px;border-radius:9px;border:1px solid #9aadb6;background:white;color:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true],#next{background:#0d6259;color:white}
+button:focus-visible,a:focus-visible{outline:3px solid #b6400b;outline-offset:3px}
+#answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:9px;margin:15px 0}
+#answers button{text-align:left}button:disabled{cursor:default}button:disabled:not([aria-pressed=true]){background:#eef1f4;color:#3e545f}
+#hint{color:#8e390b;font-weight:600}
+.row{padding:10px 0;border-bottom:1px solid #d6e0e5}
+svg{display:block;width:100%;max-height:85px}
+footer{color:#425966;font-size:14px}
+</style>
+<a href="./index.html#lesson">← Span Statics · Prediction lab</a>
+<h1>Where did the load go?</h1>
+<p>The left support stays put. The right support moves. The load keeps the same force, but its new position is hidden. Use one support reading to test two explanations.</p>
+<section>
+<small id="counter"></small>
+<h2 id="heading" tabindex="-1"></h2>
+<div id="before"></div>
+<div id="readout"></div>
+<p id="question">Which explanations fit this reading?</p>
+<div id="answers" role="group" aria-labelledby="question"></div>
+<button id="help">Give me a hint</button>
+<p id="hint" role="status"></p>
+<div id="feedback" aria-live="polite"></div>
+<button id="next" hidden>Next case →</button>
+</section>
+<details><summary>What counts as a match?</summary>
+<p>A holds the load at the same distance from the left support. B holds it at the same fraction of the span. Compare both predictions with the exact simulated reading. The reading can also come from another position. Treat a zero force as an unloaded beam.</p>
+</details>
+<footer><p>Six fictional cases. Your first choice in each case is locked until the set restarts. No names, scores or answers are stored after reload.</p>Ideal weightless beam with one vertical point load. For teaching only. Cannot assess structural safety. Built with OpenAI Codex.</footer>
+<script>
+const cases=[
+ [6,9,3,60,'right',20],
+ [8,6,2,48,'left',36],
+ [6,9,0,45,'left',45],
+ [6,9,3,60,'right',40],
+ [8,4,3,40,'left',10],
+ [6,12,3,0,'right',0]
+];
+const el=id=>document.getElementById(id);
+const labels=['A only · Same distance','B only · Same fraction','Both fit','Neither fits'];
+let index=0,locked=false;
+function diagram(length,x,force){
+ const end=20+length*30,point=20+x*30;
+ return '<svg viewBox="0 0 400 62" aria-hidden="true"><path d="M20 39H'+end+'" stroke="#243c4d" stroke-width="6"/><path d="M20 41l-11 16h22z M'+end+' 41l-11 16h22z" fill="#0d6c63"/>'+
+ (force?'<path d="M'+point+' 3v29l-6 -7m6 7l6 -7" fill="none" stroke="#b44515" stroke-width="4"/>':'')+'</svg>';
+}
+function draw(){
+ locked=false;
+ const [old,span,x,force,side,reading]=cases[index];
+ const pivot=side==='right'?'left':'right';
+ const xs=[x,x*span/old];
+ const arms=xs.map(v=>side==='right'?v:span-v);
+ const predictions=arms.map(arm=>force*arm/span);
+ const fits=predictions.map(n=>n===reading);
+ const correct=fits[0]?(fits[1]?2:0):(fits[1]?1:3);
+ el('counter').textContent='CASE '+(index+1)+' / '+cases.length;
+ el('heading').textContent='Span changes from '+old+' m to '+span+' m';
+ el('before').innerHTML='Before · '+force+' N at '+x+' m from the left'+diagram(old,x,force);
+ el('readout').innerHTML='After · <b>'+side+' reaction = '+reading+' N</b>';
+ el('help').hidden=false;el('next').hidden=true;
+ el('hint').textContent='';el('feedback').replaceChildren();el('answers').replaceChildren();
+ el('help').onclick=()=>{
+  el('hint').textContent='Take moments about the '+pivot+' support. Multiply the load by its distance from that support, then divide by the new span. Test both positions.';
+ };
+ labels.forEach((label,i)=>{
+  const b=document.createElement('button');
+  b.textContent=label;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{
+   if(locked)return;
+   locked=true;
+   b.setAttribute('aria-pressed','true');
+   for(const other of el('answers').children)other.disabled=true;
+   el('hint').textContent='';el('help').hidden=true;
+   const explanation=!force?'Without an applied force, neither reading can locate a load.':x===0?'Both rules keep the load over the left support. The reading cannot distinguish them.':correct===3?'Neither rule explains this reading. Balancing moments puts the load '+(side==='right'?reading*span/force:span-reading*span/force)+' m from the left.':'Only one prediction matches the reading. Compare the distances from the '+pivot+' support.';
+   el('feedback').innerHTML='<h2 tabindex="-1" id="answer">'+(i===correct?'Correct. ':'Check the two moments. ')+labels[correct]+'</h2><p>'+explanation+'</p>'+xs.map((v,j)=>
+    '<div class="row"><b>'+['A','B'][j]+' · '+v+' m from left</b>'+diagram(span,v,force)+'About the '+pivot+' support · '+force+' N × '+arms[j]+' m ÷ '+span+' m = <b>'+predictions[j]+' N</b> · '+(fits[j]?'matches':'different')+'</div>').join('');
+   el('next').textContent=index===cases.length-1?'Restart all six cases':'Next case →';
+   el('next').hidden=false;el('answer').focus();
+  };
+  el('answers').append(b);
+ });
+}
+el('next').onclick=()=>{index=(index+1)%cases.length;draw();el('heading').focus()};
+draw();
+</script></html>
