@@ -1,6 +1,8 @@
 # Span Statics
 
-Extract the ZIP and open **index.html** in Chrome. No server, installation, account or network is needed. The HTML contains the complete model and user interface.
+**[Run Span Statics in your browser](https://estona815.github.io/span-statics/)** · [Jump to the prediction lab](https://estona815.github.io/span-statics/#lesson)
+
+**Offline option.** Extract the ZIP and open **index.html** in Chrome. No server, installation, account or network is needed. The HTML contains the complete model and user interface.
 
 ## Try this first
 
