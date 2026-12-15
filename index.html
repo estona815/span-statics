@@ -140,12 +140,20 @@ function lesson(choice) {
   const b = reactions(12, force, 12*q);
   byId('baseline').textContent = 'Before · 6 m span · Left '+fmt(original.left)+'\u00a0N · Right '+fmt(original.right)+'\u00a0N';
   function panel(name,x,answer) {
+    const pivot = side === 'left' ? 'right' : 'left';
+    const arm = side === 'left' ? 12-x : x;
+    const origin = side === 'left' ? 482 : 18;
+    const point = 18+464*x/12;
+    const distanceMark = choice ?
+      '<g class="arm" stroke="#0d6c63" stroke-width="3"><path d="M'+origin+' 80 H'+point+' M'+point+' 74v12"/><circle cx="'+origin+'" cy="80" r="5" fill="#0d6c63"/></g>' : '';
+    const work = '<small>About the '+pivot+' support · arm '+fmt(arm)+' m<br>'+
+      (side==='left'?'Left':'Right')+' reaction = '+force+' N × '+fmt(arm)+' m ÷ 12 m = '+fmt(answer[side])+' N</small>';
     const arrow = force ? '<path transform="translate('+(18+464*x/12)+' 0)" d="M0 4 V36 m-7 -8 7 8 7 -8" fill="none" stroke="#af481b" stroke-width="4"/>' : '';
     return '<div class="case"><div><span>'+name+'</span><span>'+fmt(x)+' m from left</span></div>'+
-      '<svg viewBox="0 0 500 68" aria-hidden="true">'+arrow+
+      '<svg viewBox="0 0 500 '+(choice?91:68)+'"  aria-hidden="true">'+arrow+
       '<path d="M18 44H482" stroke="#213b4a" stroke-width="7" stroke-linecap="round"/>'+
-      '<path d="M18 47l-12 19h24z M482 47l-12 19h24z" fill="#0d6c63"/></svg>'+
-      (choice ? '<div><span>Left '+fmt(answer.left)+' N</span><span>Right '+fmt(answer.right)+' N</span></div><small>Right reaction = '+fmt(force*x)+' N·m ÷ 12 m</small>' : '<small>12 m span · '+force+' N load</small>')+'</div>';
+      '<path d="M18 47l-12 19h24z M482 47l-12 19h24z" fill="#0d6c63"/>'+distanceMark+'</svg>'+
+      (choice ? '<div><span>Left '+fmt(answer.left)+' N</span><span>Right '+fmt(answer.right)+' N</span></div>'+work : '<small>12 m span · '+force+' N load</small>')+'</div>';
   }
   byId('compare').innerHTML = panel('A · Fixed distance',6*q,a)+panel('B · Fixed fraction',12*q,b);
   buttons.forEach(btn => btn.setAttribute('aria-pressed',btn.value===choice));

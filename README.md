@@ -24,3 +24,7 @@ Optional automated check with Python 3, Playwright for Python and Chrome install
 ## Testing the short landscape layout
 
 Run `python3 -B layout.py` with the same test dependencies. This separate browser test taps each case after predicting each support. It checks that the explanation fits, the transferred slider and both reactions are visible together, and a keyboard step updates the result. The six Chrome viewport sizes are simulated. This does not measure learning outcomes or device compatibility. The demo predates the compact landscape layout.
+
+## Which distance enters the equation?
+
+After you predict, the dot under each beam marks the opposite support. The green line measures from that support to the load. For the left reaction in the default example, A uses 10.5 m and B uses 9 m. Divide each load moment by the 12 m span to get 52.50 N and 45.00 N. Switch sides to use the other pivot. When the point and pivot coincide the line has zero length. The original video predates the distance marks.
