@@ -124,7 +124,7 @@ function uncertainty(span,force,side,reading,predictions){
   '<p>Keep the same reading. Allow an error in either direction, including the endpoints. The exact answer above stays fixed.</p>'+
   '<label for="error">Allowed error <span id="delta"></span></label>'+
   '<input type="range" min="0" max="20" value="0" step="1" id="error">'+
-  '<div id="bounds" role="status"><p id="possible"></p><p id="gaps"></p>'+
+  '<div id="bounds" role="status"><p id="possible"></p><p id="physical"></p><p id="probe"></p><p id="gaps"></p>'+
   '<div id="extent" aria-hidden="true"><i></i></div><div id="ends" aria-hidden="true"><span>0 m</span><span>'+span+' m</span></div>'+
   '<p id="range"></p></div><p id="rule"></p>';
  el('feedback').append(box);
@@ -141,13 +141,24 @@ function uncertainty(span,force,side,reading,predictions){
   const b=side==='right'?hi:span-lo;
   el('delta').textContent='±'+e+' N';
   slider.setAttribute('aria-valuetext','plus or minus '+e+' newtons');
-  el('possible').textContent=(reading-e)+' to '+(reading+e)+' N · '+(ok[0]?(ok[1]?'Both fit':'A only'):(ok[1]?'B only':'Neither fits'));
+  el('possible').textContent='Allowed by the reading · '+(reading-e)+' to '+(reading+e)+' N · '+(ok[0]?(ok[1]?'Both fit':'A only'):(ok[1]?'B only':'Neither fits'));
   el('gaps').textContent='Distance from the reading in newtons · A '+gaps[0]+' N · B '+gaps[1]+' N';
+  const low=Math.max(0,reading-e),high=Math.min(force,reading+e);
+  const clipped=low!==reading-e || high!==reading+e;
+  el('physical').textContent='Possible reaction on this beam · '+(low===high?low:low+' to '+high)+' N. '+
+    (!force?'With no applied load both supports read zero.':
+    clipped?'With the load between the supports, each reaction must lie between 0 and '+force+' N. The allowed interval extends beyond that limit.':
+    'The whole allowed interval is attainable.');
+  const x=Number(el('metres').value);
+  const difference=Math.abs(force*(side==='right'?x:span-x)-reading*span);
+  const fit=difference===0?'Exact match':difference>e*span?'Outside tolerance':difference===e*span?'At the allowed boundary':'Within tolerance';
+  el('probe').textContent='Test point at '+x+' m · '+fit+'. Absolute error '+fmt(difference/span)+' N (rounded to 0.001 N).';
   const mark=el('extent').firstElementChild;
   mark.style.left='min('+100*a/span+'%, calc(100% - 4px))';
   mark.style.width=100*(b-a)/span+'%';
   el('range').textContent=(a===b?'Only '+fmt(a)+' m':fmt(a)+' to '+fmt(b)+' m')+' from the left.';
  }
+ el('metres').addEventListener('input',change);
  slider.oninput=change;
  change();
 }
