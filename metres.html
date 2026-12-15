@@ -31,6 +31,16 @@ footer{color:#425966;font-size:14px}
 #mapTitle{margin:18px 0 0;border-top:1px solid #98b9b4;padding-top:12px;font-weight:700}
 #tally{font-weight:700;color:#08584e}
 #legend{font-size:14px}
+#band{border-top:2px solid #af481b;margin:20px 0;padding-top:12px}
+#band input{min-height:38px;display:block;width:100%;accent-color:#af481b;margin:0}
+#band input:focus-visible{outline:3px solid #0d6259}
+#band label,#possible{font-weight:700}
+#possible{color:#84330d}
+#bounds{background:#fff4e8;padding:12px;border-radius:9px;font-variant-numeric:tabular-nums}
+#bounds p{margin:4px 0}
+#extent{position:relative;background:#526976;height:6px;margin:14px 4px}
+#extent i{position:absolute;top:-3px;height:12px;background:#af481b;min-width:4px;border-radius:4px}
+#ends{display:flex;justify-content:space-between;font-size:14px}
 </style>
 <a href="./index.html#lesson">← Span Statics · Prediction lab</a>
 <h1>Where did the load go?</h1>
@@ -107,6 +117,40 @@ function replay(span, force, side, reading){
  slider.oninput=move;
  move();
 }
+function uncertainty(span,force,side,reading,predictions){
+ const box=document.createElement('div');
+ box.id='band';
+ box.innerHTML='<h2>What if the reading is imprecise?</h2>'+
+  '<p>Keep the same reading. Allow an error in either direction, including the endpoints. The exact answer above stays fixed.</p>'+
+  '<label for="error">Allowed error <span id="delta"></span></label>'+
+  '<input type="range" min="0" max="20" value="0" step="1" id="error">'+
+  '<div id="bounds" role="status"><p id="possible"></p><p id="gaps"></p>'+
+  '<div id="extent" aria-hidden="true"><i></i></div><div id="ends" aria-hidden="true"><span>0 m</span><span>'+span+' m</span></div>'+
+  '<p id="range"></p></div><p id="rule"></p>';
+ el('feedback').append(box);
+ const gaps=predictions.map(n=>Math.abs(n-reading));
+ const slider=el('error');
+ const fmt=n=>String(Number(n.toFixed(3)));
+ el('rule').textContent=force?'The orange mark shows all compatible positions along the beam, including points between slider steps. Distances are rounded to 0.001 m. Only the reaction reading varies.':'There is no load to locate. The entire beam is compatible even with an exact reading.';
+ function change(){
+  const e=Number(slider.value);
+  const ok=gaps.map(g=>g<=e);
+  const lo=force?Math.max(0,(reading-e)*span/force):0;
+  const hi=force?Math.min(span,(reading+e)*span/force):span;
+  const a=side==='right'?lo:span-hi;
+  const b=side==='right'?hi:span-lo;
+  el('delta').textContent='±'+e+' N';
+  slider.setAttribute('aria-valuetext','plus or minus '+e+' newtons');
+  el('possible').textContent=(reading-e)+' to '+(reading+e)+' N · '+(ok[0]?(ok[1]?'Both fit':'A only'):(ok[1]?'B only':'Neither fits'));
+  el('gaps').textContent='Distance from the reading in newtons · A '+gaps[0]+' N · B '+gaps[1]+' N';
+  const mark=el('extent').firstElementChild;
+  mark.style.left='min('+100*a/span+'%, calc(100% - 4px))';
+  mark.style.width=100*(b-a)/span+'%';
+  el('range').textContent=(a===b?'Only '+fmt(a)+' m':fmt(a)+' to '+fmt(b)+' m')+' from the left.';
+ }
+ slider.oninput=change;
+ change();
+}
 function draw(){
  locked=false;
  const [old,span,x,force,side,reading]=cases[index];
@@ -138,6 +182,7 @@ function draw(){
    el('feedback').innerHTML='<h2 tabindex="-1" id="answer">'+(i===correct?'Correct. ':'Check the two moments. ')+labels[correct]+'</h2><p>'+explanation+'</p>'+xs.map((v,j)=>
     '<div class="row"><b>'+['A','B'][j]+' · '+v+' m from left</b>'+diagram(span,v,force)+'About the '+pivot+' support · '+force+' N × '+arms[j]+' m ÷ '+span+' m = <b>'+predictions[j]+' N</b> · '+(fits[j]?'matches':'different')+'</div>').join('');
    replay(span,force,side,reading);
+   uncertainty(span,force,side,reading,predictions);
    el('next').textContent=index===cases.length-1?'Restart all six cases':'Next case →';
    el('next').hidden=false;el('answer').focus();
   };
