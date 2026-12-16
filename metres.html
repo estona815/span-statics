@@ -84,7 +84,7 @@ function replay(span, force, side, reading){
  box.innerHTML='<h2>Recreate the reading</h2><p>Move the point in half-metre steps. Can more than one position give the same reading?</p>'+
   '<label for="metres">Distance from the left support</label>'+
   '<input id="metres" type="range" min="0" step="0.5" max="'+span+'" value="'+span/2+'">'+
-  '<div id="view"></div><output id="status" for="metres"></output><p id="work"></p>'+
+  '<button id="unseen" type="button">Test next untried position</button><div id="view"></div><output id="status" for="metres"></output><p id="work"></p>'+
   '<small>Reactions shown to three decimals at most. Matches use exact moments.</small>';
  box.insertAdjacentHTML('beforeend','<p id="mapTitle">Which positions fit?</p><div id="track" aria-hidden="true"></div><div id="tally" role="status"></div><p id="legend">Each bar is a half-metre setting. Filled means match, slash means miss, empty means untested. The outline follows your slider.</p><p id="compare"></p>');
  el('feedback').append(box);
@@ -106,7 +106,8 @@ function replay(span, force, side, reading){
     (!force?'Every position works. With zero force, moving the test point never changes the moment. Compare case 3, where both rules agree at just one position.':
     index===2?'Both rules fit, but only at 0 m. With a nonzero force, every half-metre move changes the reaction. Compare case 6.':
     'One position fits. Moving half a metre changes the '+side+' reaction by about '+Number((force*0.5/span).toFixed(3))+' N in magnitude.'):
-    'Slide from one end to the other. With a keyboard, press Home and then step right to test each position.';
+    'Move the slider or tap the button to check the next empty bar from the left. With a keyboard, press Home and then step right to test each position.';
+  el('unseen').disabled=seen.size===marks.length;
   const shown=Number((moment/span).toFixed(3));
   slider.setAttribute('aria-valuetext',v+' metres from the left');
   el('view').innerHTML=diagram(span,v,force);
@@ -114,6 +115,12 @@ function replay(span, force, side, reading){
   el('status').textContent=v+' m from left · '+side+' reaction '+shown+' N · target '+reading+' N. '+verdict;
   el('work').textContent='About the '+(side==='right'?'left':'right')+' support, '+force+' N × '+arm+' m gives '+moment+' N·m. The target is '+reading+' N × '+span+' m, or '+target+' N·m.';
  }
+ el('unseen').onclick=()=>{
+  const next=marks.findIndex((_,i)=>!seen.has(i));
+  if(next<0)return;
+  slider.value=next/2;
+  slider.dispatchEvent(new Event('input',{bubbles:true}));
+ };
  slider.oninput=move;
  move();
 }
